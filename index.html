@@ -222,10 +222,10 @@
             Kata Kunci Auto-Select Agensi
           </h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><strong class="text-white">MAIPK:</strong> baitulmal, zakat, modal, geran, mesin, beras, sewa rumah</li>
-            <li><strong class="text-white">PDT:</strong> bumbung, baiki rumah, PPRT, geran tanah, rizab, e-kasih</li>
+            <li><strong class="text-white">PDT (Bencana & Tanah):</strong> bencana, ribut, pokok tumbang, tanah runtuh, kebakaran, bumbung terbang, banjir kilat, wang ihsan, PPRT, geran tanah, rizab, e-kasih</li>
+            <li><strong class="text-white">MAIPK:</strong> baitulmal, zakat, modal, geran perniagaan, mesin, beras, sewa rumah</li>
             <li><strong class="text-white">JKR:</strong> jalan persekutuan, simpang, jambatan, rumput, lampu JKR</li>
-            <li><strong class="text-white">JPS:</strong> parit, banjir, ban sungai, tebing rebak</li>
+            <li><strong class="text-white">JPS:</strong> parit, ban sungai, tebing rebak, saliran</li>
             <li><strong class="text-white">IADA / PERTANIAN:</strong> sawah, bendang, pam solar, baja, racun</li>
             <li><strong class="text-white">MPTI:</strong> tong sampah, futsal, taman permainan, lampu perumahan</li>
           </ul>
@@ -507,6 +507,7 @@
       renderDashboard();
     }
 
+    // AUTO-CLASSIFY KATA KUNCI (TERMASUK BENCANA BAWAH PDT)
     function autoClassify() {
       const text = document.getElementById('inputMaklumat').value.toLowerCase();
       const katEl = document.getElementById('inputKategori');
@@ -521,15 +522,19 @@
       let detectedKat = null;
       let detectedAgensi = null;
 
+      // 1. Kesan Kategori Isu
       if (/(cadangan|mencadangkan|usul)/.test(text)) {
         detectedKat = 'CADANGAN';
-      } else if (/(rosak|berlubang|bocor|tersumbat|banjir|rebak|runtuh|rumput|langgar syarat|bahaya|tiada lampu|aduan)/.test(text)) {
-        detectedKat = 'ADUAN';
-      } else if (/(mohon|bantuan|geran|modal|daftar|peralatan|mesin|baik pulih|baiki|naik taraf)/.test(text)) {
+      } else if (/(wang ihsan|bantuan bencana|bantuan banjir|mohon|bantuan|geran|modal|daftar|peralatan|mesin|baik pulih|baiki|naik taraf)/.test(text)) {
         detectedKat = 'PERMOHONAN';
+      } else if (/(bencana|ribut|angin kencang|pokok tumbang|tanah runtuh|kebakaran|terbakar|bumbung terbang|atap terbang|banjir kilat|mangsa banjir|rosak|berlubang|bocor|tersumbat|banjir|rebak|runtuh|rumput|langgar syarat|bahaya|tiada lampu|aduan)/.test(text)) {
+        detectedKat = 'ADUAN';
       }
 
-      if (/(baitulmal|zakat|maipk|asnaf|modal|geran perniagaan|kiosk|beras|sewa rumah)/.test(text)) {
+      // 2. Kesan Agensi (Bencana diberi keutamaan di bawah PDT)
+      if (/(bencana|ribut|angin kencang|pokok tumbang|tanah runtuh|kebakaran|rumah terbakar|bumbung terbang|atap terbang|banjir kilat|mangsa banjir|wang ihsan|bantuan banjir)/.test(text)) {
+        detectedAgensi = 'PDT';
+      } else if (/(baitulmal|zakat|maipk|asnaf|modal|geran perniagaan|kiosk|beras|sewa rumah)/.test(text)) {
         detectedAgensi = 'MAIPK';
       } else if (/(bumbung|pprt|rumah mesra|perakku|pecah geran|tukar syarat|tanah|rizab|e-kasih|ekasih|surau|masjid)/.test(text)) {
         detectedAgensi = 'PDT';
@@ -798,7 +803,6 @@
       }).join('');
     }
 
-    // PEMBANTU AI SUARA & CHAT ANALITIK
     function toggleVoiceMute() {
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById('btnMuteVoice');
