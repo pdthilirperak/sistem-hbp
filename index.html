@@ -6,20 +6,23 @@
   <title>Sistem Hari Bertemu Pelanggan - PDT Hilir Perak</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
     .tab-active { border-bottom: 3px solid #1e3a8a; color: #1e3a8a; font-weight: 700; background-color: #eff6ff; }
-    @media print {
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
+    .bento-card { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+    .bento-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+    .ai-msg-anim { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- HEADER & TETAPAN SESI -->
-  <header class="bg-slate-900 text-white shadow-lg no-print">
+  <header class="bg-slate-900 text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="bg-amber-500 text-slate-950 p-2.5 rounded-xl font-extrabold text-xl shadow">
@@ -79,8 +82,8 @@
           <span id="pendingBadge" class="ml-1 bg-amber-500 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
         </button>
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-5 py-3.5 text-sm font-medium hover:text-slate-900 flex items-center gap-2 whitespace-nowrap transition">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          3. Dashboard VIP & Eksport
+          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+          3. Dashboard AI & VIP
         </button>
       </div>
     </nav>
@@ -213,7 +216,6 @@
           </div>
         </div>
 
-        <!-- PANDUAN RINGKAS KATA KUNCI -->
         <div class="bg-slate-800 text-slate-200 rounded-2xl p-5 text-xs space-y-2.5">
           <h4 class="font-bold text-white flex items-center gap-1.5 text-sm">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
@@ -277,57 +279,124 @@
                 <th class="py-3.5 px-4 text-right">Tindakan</th>
               </tr>
             </thead>
-            <tbody id="tableSekretariatBody" class="divide-y divide-slate-100 text-xs">
-              <!-- Diisi oleh JS -->
-            </tbody>
+            <tbody id="tableSekretariatBody" class="divide-y divide-slate-100 text-xs"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: DASHBOARD VIP & EKSPORT -->
+    <!-- TAB 3: DASHBOARD BENTO GRID + PEMBANTU AI SUARA -->
     <section id="view-dashboard" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Papan Pemuka Eksekutif (Live)</h2>
-          <p class="text-xs text-slate-500">Statistik keseluruhan daripada pangkalan data Google Sheets.</p>
-        </div>
-        <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          Muat Turun Excel / CSV
-        </button>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- KAD KPI -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold text-slate-400 uppercase">Jumlah Kes</span>
-          <p id="kpiTotal" class="text-3xl font-black text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm">
-          <span class="text-xs font-bold text-amber-700 uppercase">Menunggu Sekretariat</span>
-          <p id="kpiMenunggu" class="text-3xl font-black text-amber-600 mt-1">0</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-blue-200 bg-blue-50/30 shadow-sm">
-          <span class="text-xs font-bold text-blue-700 uppercase">Dalam Tindakan</span>
-          <p id="kpiTindakan" class="text-3xl font-black text-blue-700 mt-1">0</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
-          <span class="text-xs font-bold text-emerald-700 uppercase">Selesai</span>
-          <p id="kpiSelesai" class="text-3xl font-black text-emerald-700 mt-1">0</p>
-        </div>
-      </div>
+        <!-- KIRI (7 KOLUM): BENTO GRID ANALITIK -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bento-card bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Analitik Masa Nyata</span>
+              <h2 class="text-lg font-black text-slate-900">Papan Pemuka VIP Hari Bertemu Pelanggan</h2>
+            </div>
+            <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition whitespace-nowrap">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Muat Turun CSV
+            </button>
+          </div>
 
-      <!-- PECAHAN AGENSI & MUKIM -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 uppercase mb-4">Pecahan Mengikut Agensi Dirujuk</h3>
-          <div id="chartAgensi" class="space-y-3 text-xs"></div>
+          <!-- BENTO KPI CARDS -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="bento-card bg-slate-900 text-white p-4 rounded-3xl shadow-sm">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase">Jumlah Kes</span>
+              <p id="kpiTotal" class="text-3xl font-black mt-1">0</p>
+              <span class="text-[10px] text-amber-400 font-semibold mt-1 block">Semua Rekod</span>
+            </div>
+            <div class="bento-card bg-white p-4 rounded-3xl border border-amber-200 shadow-sm">
+              <span class="text-[11px] font-bold text-amber-700 uppercase">Menunggu</span>
+              <p id="kpiMenunggu" class="text-3xl font-black text-amber-600 mt-1">0</p>
+              <span class="text-[10px] text-slate-400 mt-1 block">Di Meja Agensi</span>
+            </div>
+            <div class="bento-card bg-white p-4 rounded-3xl border border-blue-200 shadow-sm">
+              <span class="text-[11px] font-bold text-blue-700 uppercase">Tindakan</span>
+              <p id="kpiTindakan" class="text-3xl font-black text-blue-700 mt-1">0</p>
+              <span class="text-[10px] text-slate-400 mt-1 block">Susulan Agensi</span>
+            </div>
+            <div class="bento-card bg-white p-4 rounded-3xl border border-emerald-200 shadow-sm">
+              <span class="text-[11px] font-bold text-emerald-700 uppercase">Selesai</span>
+              <p id="kpiSelesai" class="text-3xl font-black text-emerald-700 mt-1">0</p>
+              <span class="text-[10px] text-slate-400 mt-1 block">Diselesaikan</span>
+            </div>
+          </div>
+
+          <!-- BENTO CHARTS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bento-card bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+              <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-4 h-4 text-blue-700"></i>
+                Pecahan Mengikut Agensi
+              </h3>
+              <div id="chartAgensi" class="space-y-3 text-xs"></div>
+            </div>
+            <div class="bento-card bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+              <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-4 h-4 text-amber-600"></i>
+                Pecahan Mengikut Mukim
+              </h3>
+              <div id="chartMukim" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 uppercase mb-4">Pecahan Mengikut Mukim & Kategori</h3>
-          <div id="chartMukim" class="space-y-3 text-xs"></div>
+
+        <!-- KANAN (5 KOLUM): PANEL PEMBANTU AI SUARA & CHAT -->
+        <div class="lg:col-span-5 bento-card bg-slate-950 text-white rounded-3xl shadow-xl border border-slate-800 overflow-hidden flex flex-col h-[560px]">
+          <div class="p-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-600 to-amber-500 flex items-center justify-center shadow">
+                <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Pembantu AI HBP</h3>
+                <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  Sedia • Suara & Analitik Langsung
+                </p>
+              </div>
+            </div>
+            <button onclick="toggleVoiceMute()" id="btnMuteVoice" title="Suara AI Aktif" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- RUANGAN CHAT & KAD JAWAPAN AI -->
+          <div id="aiChatFeed" class="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs">
+            <div class="ai-msg-anim bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-slate-200 leading-relaxed">
+              Selamat datang ke <strong>Dashboard AI Hari Bertemu Pelanggan</strong>. Anda boleh tekan butang mikrofon atau pilih soalan pantas di bawah untuk semak statistik semasa secara lisan.
+            </div>
+          </div>
+
+          <!-- SOALAN PANTAS (CHIPS) -->
+          <div class="px-4 py-2 bg-slate-900/50 border-t border-slate-800/80 flex gap-1.5 overflow-x-auto">
+            <button onclick="askAiQuery('Berapa jumlah keseluruhan kes hari ini?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-900 text-[11px] text-slate-200 border border-slate-700 transition">
+              Jumlah kes hari ini?
+            </button>
+            <button onclick="askAiQuery('Agensi mana paling banyak menerima kes?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-900 text-[11px] text-slate-200 border border-slate-700 transition">
+              Agensi paling banyak kes?
+            </button>
+            <button onclick="askAiQuery('Berapa kes yang masih menunggu atau dalam tindakan?')" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-900 text-[11px] text-slate-200 border border-slate-700 transition">
+              Status belum selesai?
+            </button>
+          </div>
+
+          <!-- INPUT SUARA & TEKS -->
+          <form onsubmit="handleAiFormSubmit(event)" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
+            <button type="button" onclick="startVoiceRecognition()" id="btnMic" title="Tanya Guna Suara" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow transition flex-shrink-0">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <input type="text" id="aiPromptInput" placeholder="Tanya statistik HBP..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <button type="submit" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition flex-shrink-0">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            </button>
+          </form>
         </div>
+
       </div>
     </section>
 
@@ -399,10 +468,10 @@
   </div>
 
   <script>
-    // URL WEB APP ANDA DITANAM TERUS SEBAGAI LALAI
     const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzCEYwY7aO82-0o2KJRCfQot8QTIcp6GuE1VNDRo28HdJP39qRxYrw4ICeFBlr-rAC0/exec";
     let webAppUrl = localStorage.getItem('hbp_webapp_url') || DEFAULT_WEB_APP_URL;
     let records = [];
+    let voiceEnabled = true;
 
     const MUKIM_NAMES = {
       MDS: 'DURIAN SEBATANG',
@@ -417,7 +486,7 @@
       document.getElementById('inputWebAppUrl').value = webAppUrl;
       updateSessionConfig();
       fetchDataFromCloud();
-      setInterval(() => fetchDataFromCloud(false), 12000); // Auto-sync setiap 12 saat
+      setInterval(() => fetchDataFromCloud(false), 12000);
     });
 
     function updateSessionConfig() {
@@ -438,7 +507,6 @@
       renderDashboard();
     }
 
-    // AUTO-CLASSIFY KATA KUNCI
     function autoClassify() {
       const text = document.getElementById('inputMaklumat').value.toLowerCase();
       const katEl = document.getElementById('inputKategori');
@@ -494,7 +562,6 @@
       document.getElementById('autoDetectBadge').classList.add('hidden');
     }
 
-    // CLOUD SYNC FUNCTIONS
     async function fetchDataFromCloud(showAlert = false) {
       if (!webAppUrl) return;
       try {
@@ -625,7 +692,7 @@
               <div class="text-[11px] text-slate-500 line-clamp-2">${r.ulasan || '-'}</div>
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button onclick='openKemaskiniModal(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-900 hover:bg-blue-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition">
+              <button onclick='openKemaskiniModal(${JSON.stringify(r).replace(/'/g, "'")})' class="bg-slate-900 hover:bg-blue-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition">
                 Kemaskini
               </button>
             </td>
@@ -729,6 +796,122 @@
           </div>
         `;
       }).join('');
+    }
+
+    // PEMBANTU AI SUARA & CHAT ANALITIK
+    function toggleVoiceMute() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('btnMuteVoice');
+      btn.innerHTML = voiceEnabled ? `<i data-lucide="volume-2" class="w-4 h-4"></i>` : `<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i>`;
+      lucide.createIcons();
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakMalay(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ms-MY';
+      utter.rate = 1.02;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Pelayar anda tidak menyokong input suara. Sila taip soalan pada kotak di bawah.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'ms-MY';
+      const btnMic = document.getElementById('btnMic');
+      btnMic.classList.add('bg-rose-600', 'animate-pulse');
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        askAiQuery(transcript);
+      };
+      recognition.onend = () => {
+        btnMic.classList.remove('bg-rose-600', 'animate-pulse');
+      };
+      recognition.start();
+    }
+
+    function handleAiFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiPromptInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askAiQuery(q);
+    }
+
+    function askAiQuery(question) {
+      const feed = document.getElementById('aiChatFeed');
+      feed.innerHTML += `
+        <div class="ai-msg-anim flex justify-end">
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] font-medium shadow">
+            ${question}
+          </div>
+        </div>
+      `;
+
+      const q = question.toLowerCase();
+      const total = records.length;
+      const menunggu = records.filter(r => r.status === 'MENUNGGU TINDAKAN').length;
+      const tindakan = records.filter(r => r.status === 'DALAM TINDAKAN').length;
+      const selesai = records.filter(r => r.status === 'SELESAI').length;
+      const agensiCounts = countBy('agensi');
+      const mukimCounts = countBy('mukim');
+
+      let replyText = '';
+      let visualCardHtml = '';
+
+      if (q.includes('agensi')) {
+        if (agensiCounts.length === 0) {
+          replyText = 'Belum ada sebarang rekod agensi direkodkan setakat ini.';
+        } else {
+          const top = agensiCounts[0];
+          replyText = `Agensi paling banyak menerima rujukan ialah ${top[0]} dengan ${top[1]} kes daripada keseluruhan ${total} rekod.`;
+          const bars = agensiCounts.slice(0, 4).map(([ag, cnt]) => {
+            const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+            return `<div class="flex items-center justify-between text-[11px] mb-1"><span>${ag}</span><span class="font-bold text-amber-400">${cnt} (${pct}%)</span></div>
+                    <div class="w-full bg-slate-800 h-1.5 rounded-full mb-2"><div class="bg-amber-400 h-1.5 rounded-full" style="width:${pct}%"></div></div>`;
+          }).join('');
+          visualCardHtml = `<div class="mt-2.5 bg-slate-950 border border-slate-800 rounded-xl p-3">${bars}</div>`;
+        }
+      } else if (q.includes('mukim') || q.includes('durian sebatang') || q.includes('labu kubong') || q.includes('sungai manik')) {
+        const mukimSummary = mukimCounts.map(([m, c]) => `${m} (${c})`).join(', ');
+        replyText = total === 0 ? 'Tiada rekod mengikut mukim buat masa ini.' : `Pecahan kes mengikut mukim adalah seperti berikut: ${mukimSummary}.`;
+        visualCardHtml = `<div class="mt-2.5 grid grid-cols-2 gap-2">${mukimCounts.map(([m, c]) => `<div class="bg-slate-950 border border-slate-800 p-2 rounded-xl"><span class="text-[10px] text-slate-400 block">${m}</span><span class="text-sm font-black text-white">${c} kes</span></div>`).join('')}</div>`;
+      } else if (q.includes('selesai') || q.includes('belum') || q.includes('status') || q.includes('menunggu')) {
+        replyText = `Daripada ${total} kes keseluruhan, sebanyak ${selesai} kes telah selesai, ${tindakan} kes dalam tindakan agensi, dan ${menunggu} kes masih menunggu tindakan sekretariat.`;
+        visualCardHtml = `
+          <div class="mt-2.5 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-950/60 border border-emerald-800 p-2 rounded-xl"><span class="text-base font-black text-emerald-400 block">${selesai}</span><span class="text-[10px] text-emerald-200">Selesai</span></div>
+            <div class="bg-blue-950/60 border border-blue-800 p-2 rounded-xl"><span class="text-base font-black text-blue-400 block">${tindakan}</span><span class="text-[10px] text-blue-200">Tindakan</span></div>
+            <div class="bg-amber-950/60 border border-amber-800 p-2 rounded-xl"><span class="text-base font-black text-amber-400 block">${menunggu}</span><span class="text-[10px] text-amber-200">Menunggu</span></div>
+          </div>`;
+      } else {
+        const topAgensi = agensiCounts.length > 0 ? agensiCounts[0][0] : 'tiada';
+        replyText = `Setakat ini terdapat ${total} rekod berdaftar dalam sistem. ${selesai} kes telah selesai manakala agensi tertinggi ialah ${topAgensi}.`;
+        visualCardHtml = `
+          <div class="mt-2.5 bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+            <div><span class="text-[10px] text-slate-400 block">Jumlah Rekod Semasa</span><span class="text-2xl font-black text-amber-400">${total} Kes</span></div>
+            <div class="text-right"><span class="text-[10px] text-slate-400 block">Kadar Selesai</span><span class="text-sm font-bold text-emerald-400">${total > 0 ? Math.round((selesai/total)*100) : 0}%</span></div>
+          </div>`;
+      }
+
+      setTimeout(() => {
+        feed.innerHTML += `
+          <div class="ai-msg-anim bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm p-3.5 text-slate-200 leading-relaxed shadow">
+            <p>${replyText}</p>
+            ${visualCardHtml}
+          </div>
+        `;
+        feed.scrollTop = feed.scrollHeight;
+        speakMalay(replyText);
+      }, 250);
     }
 
     function exportToCSV() {
