@@ -56,7 +56,6 @@
           </select>
         </div>
 
-        <!-- BUTANG BUKA / TUTUP KAUNTER HARI INI -->
         <button onclick="toggleEventLock()" id="btnEventLock" title="Klik untuk tutup/buka pendaftaran hari ini" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-950 text-blue-300 border border-blue-700 hover:bg-blue-900 transition">
           <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
           <span id="eventLockText">Sesi Dibuka</span>
@@ -102,7 +101,6 @@
     <section id="view-pendaftaran" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 relative overflow-hidden">
         
-        <!-- BANNER JIKA SESI DITUTUP -->
         <div id="closedSessionBanner" class="hidden mb-5 bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="bg-rose-600 text-white p-2 rounded-lg"><i data-lucide="lock" class="w-4 h-4"></i></div>
@@ -260,7 +258,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Senarai Rekod, Kemaskini Sekretariat & Arkib Program</h2>
-            <p class="text-xs text-slate-500">Tapis mengikut <strong>Tahun</strong> dan <strong>Mukim Program</strong> untuk semak aduan semasa atau arkib program terdahulu.</p>
+            <p class="text-xs text-slate-500">Klik pada <strong>No. Aduan</strong> (teks biru) untuk paparan terperinci keseluruhan aduan dan ulasan.</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="sekretariatCountBadge" class="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-xl">
@@ -269,7 +267,6 @@
           </div>
         </div>
 
-        <!-- BAR PENAPIS LENGKAP (TAHUN, MUKIM PROGRAM, STATUS, AGENSI, CARIAN) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tahun Program</label>
@@ -355,7 +352,6 @@
           <h2 class="text-lg font-black text-slate-900">Papan Pemuka VIP Hari Bertemu Pelanggan</h2>
         </div>
 
-        <!-- PENAPIS LAPORAN BY TAHUN & MUKIM PROGRAM -->
         <div class="flex flex-wrap items-center gap-2.5">
           <select id="reportFilterTahun" onchange="renderDashboard()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50">
             <option value="ALL">Semua Tahun</option>
@@ -425,10 +421,13 @@
       <!-- SENARAI RINGKAS ADUAN DALAM LAPORAN -->
       <div class="bento-card bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
-            Senarai Terperinci Rekod Laporan Terpilih
-          </h3>
+          <div>
+            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+              Senarai Terperinci Rekod Laporan Terpilih
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Klik pada No. Aduan untuk melihat paparan penuh.</p>
+          </div>
           <span id="reportTableCount" class="text-xs font-bold text-slate-500">0 rekod</span>
         </div>
         <div class="overflow-x-auto max-h-96">
@@ -514,7 +513,76 @@
     </button>
   </div>
 
-  <!-- MODAL KEMASKINI SEKRETARIAT (DENGAN PILIHAN TUKAR AGENSI/KAUNTER) -->
+  <!-- MODAL PAPARAN TERPERINCI ADUAN (KLIK NO. ADUAN) -->
+  <div id="modalDetailAduan" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden ai-msg-anim border border-slate-200">
+      <!-- HEADER POPUP -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="detailNoAduan" class="font-mono text-sm font-extrabold text-amber-400">HBP/2026/MDS/001</span>
+            <span id="detailKategori" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">PERMOHONAN</span>
+          </div>
+          <p id="detailProgramInfo" class="text-xs text-slate-300 mt-1">Program: DURIAN SEBATANG (2026)</p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- KANDUNGAN PENUH ADUAN -->
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Nama Penuh Pengadu</span>
+            <span id="detailNama" class="text-sm font-extrabold text-slate-900 mt-0.5 block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">No. Telefon & Mukim Pengadu</span>
+            <span id="detailTelefonMukim" class="text-xs font-bold text-slate-700 mt-0.5 block">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Agensi Dirujuk</span>
+            <span id="detailAgensi" class="inline-block mt-1 font-extrabold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Status Semasa</span>
+            <span id="detailStatusBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border">-</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-[11px] font-extrabold uppercase text-slate-700 block mb-1.5">Maklumat Penuh Aduan / Permohonan</span>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-medium" id="detailMaklumatPenuh">-</div>
+        </div>
+
+        <div class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase text-indigo-950">Tindakan & Ulasan Pegawai</span>
+            <span id="detailPegawai" class="text-xs font-bold text-indigo-800">-</span>
+          </div>
+          <p id="detailUlasanPenuh" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">-</p>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+          <span id="detailKaunterMasa">Didaftarkan di: -</span>
+        </div>
+      </div>
+
+      <!-- FOOTER POPUP -->
+      <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition">
+          Tutup
+        </button>
+        <button id="btnEditFromDetail" class="bg-blue-800 hover:bg-blue-900 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 transition">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          Kemaskini Rekod Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KEMASKINI SEKRETARIAT -->
   <div id="modalKemaskini" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -527,7 +595,7 @@
         </button>
       </div>
 
-      <div class="bg-slate-50 p-3 rounded-xl text-xs text-slate-600 border border-slate-200">
+      <div class="bg-slate-50 p-3 rounded-xl text-xs text-slate-600 border border-slate-200 max-h-28 overflow-y-auto">
         <span class="font-bold text-slate-800 block mb-0.5">Maklumat Aduan / Permohonan:</span>
         <p id="modalMaklumat">-</p>
       </div>
@@ -627,13 +695,57 @@
       setInterval(() => fetchDataFromCloud(false), 12000);
     });
 
-    // EKSTRAK TAHUN & KOD MUKIM PROGRAM DARIPADA NO. ADUAN (HBP/2026/MDS/001)
     function parseNoAduanMeta(noAduan) {
       const parts = String(noAduan || '').split('/');
       return {
         tahun: parts[1] || '',
         kodMukim: parts[2] || ''
       };
+    }
+
+    // POP-UP BUTIRAN PENUH ADUAN APABILA NO. ADUAN DIKLIK
+    function openDetailModal(noAduan) {
+      const rec = records.find(r => String(r.noAduan) === String(noAduan));
+      if (!rec) return;
+
+      const meta = parseNoAduanMeta(rec.noAduan);
+      const namaProgram = MUKIM_NAMES[meta.kodMukim] || meta.kodMukim;
+
+      document.getElementById('detailNoAduan').textContent = rec.noAduan;
+      document.getElementById('detailKategori').textContent = rec.kategori || '-';
+      document.getElementById('detailProgramInfo').textContent = `Program: ${namaProgram} (${meta.tahun})`;
+      document.getElementById('detailNama').textContent = rec.nama || '-';
+      document.getElementById('detailTelefonMukim').textContent = `${rec.telefon || '-'} • Mukim ${rec.mukim || '-'}`;
+      document.getElementById('detailAgensi').textContent = rec.agensi || '-';
+      document.getElementById('detailMaklumatPenuh').textContent = rec.maklumat || '-';
+      document.getElementById('detailPegawai').textContent = rec.pegawai ? `Pegawai: ${rec.pegawai}` : 'Pegawai: Belum dikemaskini';
+      document.getElementById('detailUlasanPenuh').textContent = rec.ulasan || 'Tiada ulasan direkodkan lagi.';
+      document.getElementById('detailKaunterMasa').textContent = `Didaftarkan di: ${rec.kaunter || '-'} (${rec.timestamp || '-'})`;
+
+      const badge = document.getElementById('detailStatusBadge');
+      badge.textContent = rec.status;
+      badge.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ';
+      if (rec.status === 'SELESAI') {
+        badge.className += 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      } else if (rec.status === 'DALAM TINDAKAN') {
+        badge.className += 'bg-blue-100 text-blue-800 border-blue-200';
+      } else {
+        badge.className += 'bg-amber-100 text-amber-800 border-amber-200';
+      }
+
+      document.getElementById('btnEditFromDetail').onclick = () => {
+        closeDetailModal();
+        openKemaskiniModal(rec);
+      };
+
+      document.getElementById('modalDetailAduan').classList.remove('hidden');
+      document.getElementById('modalDetailAduan').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('modalDetailAduan').classList.add('hidden');
+      document.getElementById('modalDetailAduan').classList.remove('flex');
     }
 
     function toggleEventLock() {
@@ -870,9 +982,11 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-4 font-mono font-bold text-blue-900 whitespace-nowrap">
-              ${r.noAduan}
-              <span class="block text-[10px] font-sans font-semibold text-slate-500">Program: ${namaProgram} (${meta.tahun})</span>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <button type="button" onclick="openDetailModal('${r.noAduan}')" title="Klik untuk lihat butiran penuh aduan" class="font-mono font-bold text-blue-700 hover:text-blue-950 hover:underline text-left flex items-center gap-1">
+                ${r.noAduan}
+              </button>
+              <span class="block text-[10px] font-sans font-semibold text-slate-500 mt-0.5">Program: ${namaProgram} (${meta.tahun})</span>
             </td>
             <td class="py-3.5 px-4">
               <div class="font-bold text-slate-900">${r.nama}</div>
@@ -998,7 +1112,6 @@
       renderBarList('chartAgensi', countBy(reportData, 'agensi'), total, 'bg-blue-700');
       renderBarList('chartMukim', countBy(reportData, 'mukim'), total, 'bg-amber-500');
 
-      // Render Jadual Ringkas Laporan
       document.getElementById('reportTableCount').textContent = `${total} rekod`;
       const rBody = document.getElementById('reportTableBody');
       if (total === 0) {
@@ -1006,12 +1119,16 @@
       } else {
         rBody.innerHTML = reportData.slice().reverse().map(r => `
           <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-mono font-bold text-blue-900 whitespace-nowrap">${r.noAduan}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <button type="button" onclick="openDetailModal('${r.noAduan}')" class="font-mono font-bold text-blue-700 hover:text-blue-950 hover:underline">
+                ${r.noAduan}
+              </button>
+            </td>
             <td class="py-2.5 px-4 font-semibold text-slate-800">${r.nama}</td>
             <td class="py-2.5 px-4 text-slate-600 max-w-xs truncate">${r.maklumat}</td>
             <td class="py-2.5 px-4 font-bold">${r.agensi}</td>
             <td class="py-2.5 px-4 font-semibold text-[11px]">${r.status}</td>
-            <td class="py-2.5 px-4 text-[11px] text-slate-500">${r.pegawai ? `${r.pegawai}: ${r.ulasan}` : '-'}</td>
+            <td class="py-2.5 px-4 text-[11px] text-slate-500 max-w-xs truncate">${r.pegawai ? `${r.pegawai}: ${r.ulasan}` : '-'}</td>
           </tr>
         `).join('');
       }
