@@ -21,6 +21,41 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
+  <!-- GERBANG LOG MASUK STAF & PIN JABATAN -->
+  <div id="authGateOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-200 space-y-5 ai-msg-anim">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <div class="bg-amber-500 text-slate-950 p-3 rounded-2xl font-black text-xl shadow">HBP</div>
+        <div>
+          <h2 class="text-base font-black text-slate-900">PENGESAHAN AKSES STAF</h2>
+          <p class="text-xs text-slate-500">Pejabat Daerah dan Tanah Hilir Perak</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Sila masukkan <strong>Nama Pegawai / Staf Bertugas</strong> dan <strong>Kod PIN Jabatan</strong> bagi tujuan rekod jejak audit (*audit trail*) sistem.
+      </p>
+
+      <form onsubmit="handleStaffLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Penuh Staf Bertugas *</label>
+          <input type="text" id="loginStaffName" required placeholder="Contoh: PN. LAILY SUHANA" class="w-full uppercase rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kod PIN Jabatan *</label>
+          <input type="password" id="loginSystemPin" required placeholder="Masukkan PIN Jabatan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest focus:ring-2 focus:ring-blue-700 focus:outline-none" />
+        </div>
+        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">
+          Kod PIN tidak sah. Sila cuba lagi.
+        </p>
+        <button type="submit" id="btnLoginSubmit" class="w-full bg-slate-900 hover:bg-blue-900 text-white font-bold text-sm py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+          Masuk Ke Sistem HBP
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- HEADER & TETAPAN SESI -->
   <header class="bg-slate-900 text-white shadow-lg">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -34,11 +69,20 @@
         </div>
       </div>
 
-      <!-- KAWALAN MUKIM, TAHUN, STATUS SESI & DATABASE -->
+      <!-- KAWALAN MUKIM, TAHUN, STAF & DATABASE -->
       <div class="flex flex-wrap items-center gap-2 bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
+        <!-- IDENTITI STAF AKTIF -->
+        <div class="flex items-center gap-1.5 bg-indigo-950/90 border border-indigo-700/80 px-2.5 py-1.5 rounded-lg">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="activeStaffDisplay" class="text-xs font-bold text-white max-w-[130px] truncate">-</span>
+          <button onclick="logoutStaff()" title="Tukar Staf / Log Keluar" class="ml-1 text-[10px] text-rose-300 hover:text-rose-200 underline font-semibold">
+            Keluar
+          </button>
+        </div>
+
         <div class="flex items-center gap-1.5">
           <label class="text-xs text-slate-400 font-medium">Program:</label>
-          <select id="sessionMukim" onchange="updateSessionConfig()" class="bg-slate-900 text-amber-400 font-bold text-xs rounded-lg px-2.5 py-1.5 border border-slate-600 focus:outline-none focus:border-amber-400">
+          <select id="sessionMukim" onchange="updateSessionConfig()" class="bg-slate-900 text-amber-400 font-bold text-xs rounded-lg px-2 py-1.5 border border-slate-600 focus:outline-none focus:border-amber-400">
             <option value="MDS">DURIAN SEBATANG</option>
             <option value="MLK">LABU KUBONG</option>
             <option value="MSM">SUNGAI MANIK</option>
@@ -48,8 +92,7 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <label class="text-xs text-slate-400 font-medium">Tahun:</label>
-          <select id="sessionTahun" onchange="updateSessionConfig()" class="bg-slate-900 text-white font-bold text-xs rounded-lg px-2.5 py-1.5 border border-slate-600 focus:outline-none focus:border-amber-400">
+          <select id="sessionTahun" onchange="updateSessionConfig()" class="bg-slate-900 text-white font-bold text-xs rounded-lg px-2 py-1.5 border border-slate-600 focus:outline-none focus:border-amber-400">
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
@@ -61,11 +104,9 @@
           <span id="eventLockText">Sesi Dibuka</span>
         </button>
 
-        <div class="h-5 w-px bg-slate-700 hidden sm:block"></div>
-
         <button onclick="openDbModal()" id="dbStatusBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-700 hover:bg-emerald-900 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="dbStatusText">Auto-Sync</span>
+          <span id="dbStatusText">Sync</span>
         </button>
 
         <button onclick="fetchDataFromCloud(true)" title="Muat Semula Data" class="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
@@ -258,7 +299,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Senarai Rekod, Kemaskini Sekretariat & Arkib Program</h2>
-            <p class="text-xs text-slate-500">Klik pada <strong>No. Aduan</strong> (teks biru) untuk paparan terperinci keseluruhan aduan dan ulasan.</p>
+            <p class="text-xs text-slate-500">Klik pada <strong>No. Aduan</strong> (teks biru) untuk paparan terperinci dan jejak audit staf.</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="sekretariatCountBadge" class="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-xl">
@@ -516,7 +557,6 @@
   <!-- MODAL PAPARAN TERPERINCI ADUAN (KLIK NO. ADUAN) -->
   <div id="modalDetailAduan" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden ai-msg-anim border border-slate-200">
-      <!-- HEADER POPUP -->
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
@@ -530,7 +570,6 @@
         </button>
       </div>
 
-      <!-- KANDUNGAN PENUH ADUAN -->
       <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
           <div>
@@ -564,12 +603,17 @@
           <p id="detailUlasanPenuh" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">-</p>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-          <span id="detailKaunterMasa">Didaftarkan di: -</span>
+        <!-- JEJAK AUDIT SISTEM -->
+        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase text-amber-900 flex items-center gap-1">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-700"></i>
+            Rekod Jejak Audit (Audit Trail)
+          </span>
+          <p id="detailAuditLog" class="text-[11px] font-mono text-amber-950 leading-relaxed">-</p>
+          <p id="detailKaunterMasa" class="text-[10px] text-slate-500 pt-1">Kaunter asal: -</p>
         </div>
       </div>
 
-      <!-- FOOTER POPUP -->
       <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2.5">
         <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition">
           Tutup
@@ -674,6 +718,8 @@
   <script>
     const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzCEYwY7aO82-0o2KJRCfQot8QTIcp6GuE1VNDRo28HdJP39qRxYrw4ICeFBlr-rAC0/exec";
     let webAppUrl = localStorage.getItem('hbp_webapp_url') || DEFAULT_WEB_APP_URL;
+    let activeStaffName = sessionStorage.getItem('hbp_staff_name') || '';
+    let activeSystemPin = sessionStorage.getItem('hbp_system_pin') || '';
     let records = [];
     let voiceEnabled = true;
     let isEventClosed = localStorage.getItem('hbp_event_closed') === 'true';
@@ -691,9 +737,67 @@
       document.getElementById('inputWebAppUrl').value = webAppUrl;
       applyEventLockUI();
       updateSessionConfig();
-      fetchDataFromCloud();
-      setInterval(() => fetchDataFromCloud(false), 12000);
+      checkAuthSession();
     });
+
+    function checkAuthSession() {
+      if (activeStaffName && activeSystemPin) {
+        document.getElementById('authGateOverlay').classList.add('hidden');
+        document.getElementById('activeStaffDisplay').textContent = activeStaffName;
+        fetchDataFromCloud();
+        setInterval(() => fetchDataFromCloud(false), 12000);
+      } else {
+        document.getElementById('authGateOverlay').classList.remove('hidden');
+      }
+    }
+
+    async function handleStaffLogin(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('loginStaffName').value.toUpperCase().trim();
+      const pinVal = document.getElementById('loginSystemPin').value.trim();
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('btnLoginSubmit');
+
+      if (!nameVal || !pinVal) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Mengesahkan PIN...';
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch(`${webAppUrl}?pin=${encodeURIComponent(pinVal)}`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          activeStaffName = nameVal;
+          activeSystemPin = pinVal;
+          sessionStorage.setItem('hbp_staff_name', activeStaffName);
+          sessionStorage.setItem('hbp_system_pin', activeSystemPin);
+          records = json.data || [];
+          document.getElementById('authGateOverlay').classList.add('hidden');
+          document.getElementById('activeStaffDisplay').textContent = activeStaffName;
+          setConnectionState(true);
+          renderTables();
+          renderDashboard();
+          setInterval(() => fetchDataFromCloud(false), 12000);
+        } else {
+          errEl.textContent = json.message || 'Kod PIN Jabatan tidak sah.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = 'Ralat sambungan pelayan. Pastikan internet aktif.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i> Masuk Ke Sistem HBP`;
+        lucide.createIcons();
+      }
+    }
+
+    function logoutStaff() {
+      sessionStorage.removeItem('hbp_staff_name');
+      sessionStorage.removeItem('hbp_system_pin');
+      location.reload();
+    }
 
     function parseNoAduanMeta(noAduan) {
       const parts = String(noAduan || '').split('/');
@@ -703,7 +807,6 @@
       };
     }
 
-    // POP-UP BUTIRAN PENUH ADUAN APABILA NO. ADUAN DIKLIK
     function openDetailModal(noAduan) {
       const rec = records.find(r => String(r.noAduan) === String(noAduan));
       if (!rec) return;
@@ -720,7 +823,8 @@
       document.getElementById('detailMaklumatPenuh').textContent = rec.maklumat || '-';
       document.getElementById('detailPegawai').textContent = rec.pegawai ? `Pegawai: ${rec.pegawai}` : 'Pegawai: Belum dikemaskini';
       document.getElementById('detailUlasanPenuh').textContent = rec.ulasan || 'Tiada ulasan direkodkan lagi.';
-      document.getElementById('detailKaunterMasa').textContent = `Didaftarkan di: ${rec.kaunter || '-'} (${rec.timestamp || '-'})`;
+      document.getElementById('detailAuditLog').textContent = rec.auditLog || 'Tiada rekod log audit (rekod terdahulu).';
+      document.getElementById('detailKaunterMasa').textContent = `Kaunter asal: ${rec.kaunter || '-'} (${rec.timestamp || '-'})`;
 
       const badge = document.getElementById('detailStatusBadge');
       badge.textContent = rec.status;
@@ -862,9 +966,9 @@
     }
 
     async function fetchDataFromCloud(showAlert = false) {
-      if (!webAppUrl) return;
+      if (!webAppUrl || !activeSystemPin) return;
       try {
-        const res = await fetch(webAppUrl);
+        const res = await fetch(`${webAppUrl}?pin=${encodeURIComponent(activeSystemPin)}`);
         const json = await res.json();
         if (json.status === 'success') {
           records = json.data || [];
@@ -872,6 +976,8 @@
           renderTables();
           renderDashboard();
           if (showAlert) alert('Data terkini berjaya dimuat turun dari Google Sheets!');
+        } else if (json.status === 'unauthorized') {
+          logoutStaff();
         }
       } catch (err) {
         setConnectionState(false);
@@ -883,10 +989,10 @@
       const text = document.getElementById('dbStatusText');
       if (isConnected) {
         badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-700 hover:bg-emerald-900 transition";
-        text.textContent = "Auto-Sync";
+        text.textContent = "Sync";
       } else {
         badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-950 text-rose-300 border border-rose-700 transition";
-        text.textContent = "Ralat Sync";
+        text.textContent = "Ralat";
       }
     }
 
@@ -901,6 +1007,8 @@
 
       const payload = {
         action: 'create',
+        pin: activeSystemPin,
+        staffName: activeStaffName,
         tahun: document.getElementById('sessionTahun').value,
         kodMukim: document.getElementById('sessionMukim').value,
         timestamp: new Date().toLocaleString('ms-MY'),
@@ -921,7 +1029,7 @@
         const result = await res.json();
         if (result.status === 'success') {
           document.getElementById('slipNoAduan').textContent = result.noAduan;
-          document.getElementById('slipMeta').textContent = `${payload.kaunter} • ${payload.timestamp}`;
+          document.getElementById('slipMeta').textContent = `${payload.kaunter} • Oleh: ${activeStaffName}`;
           document.getElementById('slipAgensi').textContent = payload.agensi;
           document.getElementById('slipNama').textContent = `${payload.nama} (${payload.telefon})`;
           document.getElementById('slipKategori').textContent = `${payload.kategori} • MUKIM ${payload.mukim}`;
@@ -983,7 +1091,7 @@
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3.5 px-4 whitespace-nowrap">
-              <button type="button" onclick="openDetailModal('${r.noAduan}')" title="Klik untuk lihat butiran penuh aduan" class="font-mono font-bold text-blue-700 hover:text-blue-950 hover:underline text-left flex items-center gap-1">
+              <button type="button" onclick="openDetailModal('${r.noAduan}')" title="Klik untuk lihat butiran penuh aduan & log audit" class="font-mono font-bold text-blue-700 hover:text-blue-950 hover:underline text-left flex items-center gap-1">
                 ${r.noAduan}
               </button>
               <span class="block text-[10px] font-sans font-semibold text-slate-500 mt-0.5">Program: ${namaProgram} (${meta.tahun})</span>
@@ -1054,6 +1162,8 @@
 
       const payload = {
         action: 'update',
+        pin: activeSystemPin,
+        staffName: activeStaffName,
         noAduan: document.getElementById('editNoAduan').value,
         agensi: document.getElementById('editAgensi').value,
         status: document.getElementById('editStatus').value,
@@ -1071,7 +1181,7 @@
           closeKemaskiniModal();
           await fetchDataFromCloud();
         } else {
-          alert('Gagal mengemaskini rekod.');
+          alert('Gagal mengemaskini rekod: ' + (result.message || ''));
         }
       } catch (err) {
         alert('Ralat sambungan semasa mengemaskini rekod.');
@@ -1288,7 +1398,7 @@
       const tahunVal = document.getElementById('reportFilterTahun').value;
       const mukimVal = document.getElementById('reportFilterMukim').value;
 
-      const headers = ['BIL.', 'NO. ADUAN', 'NAMA', 'NO. TELEFON', 'MUKIM', 'MAKLUMAT ADUAN', 'KATEGORI ISU', 'AGENSI DIRUJUK', 'STATUS', 'PEGAWAI', 'ULASAN'];
+      const headers = ['BIL.', 'NO. ADUAN', 'NAMA', 'NO. TELEFON', 'MUKIM', 'MAKLUMAT ADUAN', 'KATEGORI ISU', 'AGENSI DIRUJUK', 'STATUS', 'PEGAWAI', 'ULASAN', 'LOG AUDIT'];
       const rows = reportData.map((r, i) => [
         i + 1,
         r.noAduan,
@@ -1300,7 +1410,8 @@
         r.agensi,
         r.status,
         `"${String(r.pegawai || '').replace(/"/g, '""')}"`,
-        `"${String(r.ulasan || '').replace(/"/g, '""')}"`
+        `"${String(r.ulasan || '').replace(/"/g, '""')}"`,
+        `"${String(r.auditLog || '').replace(/"/g, '""')}"`
       ]);
 
       const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
